@@ -1,0 +1,34 @@
+# Data (recreate by running notebooks 01 and 02)
+data/
+*.parquet
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Secrets and credentials (never commit these)
+.env
+*.p8
+*.pem
+*.key
+rsa_key*
+alter_user.sql
+.snowflake/
+service-account*.json
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Power BI temporary files
+*.pbix.tmp
+~$*
