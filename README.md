@@ -6,6 +6,8 @@ An end-to-end analytics project that extracts raw Google Analytics 4 event data 
 
 [![GA4 Conversion Funnel dashboard](assets/dashboard.png)](assets/dashboard.png)
 
+**Stakeholder presentation:** [Findings deck (PDF)](presentation/GA4_Conversion_Funnel_Findings.pdf) | [PowerPoint](presentation/GA4_Conversion_Funnel_Findings.pptx)
+
 ---
 
 ## Table of Contents
@@ -29,6 +31,7 @@ An end-to-end analytics project that extracts raw Google Analytics 4 event data 
   - [6. Time to Convert](#6-time-to-convert)
   - [7. Data Quality: Late-January Revenue](#7-data-quality-late-january-revenue)
   - [Dashboard Overview](#dashboard-overview)
+  - [Findings Presentation](#findings-presentation)
 - [Clarifying Questions, Assumptions, and Caveats](#clarifying-questions-assumptions-and-caveats)
   - [Clarifying Questions](#clarifying-questions)
   - [Assumptions and Definitions](#assumptions-and-definitions)
@@ -85,6 +88,7 @@ The results feed a Power BI dashboard so the same funnel can be monitored going 
 | Storage and analysis | Snowflake (database `GA4_FUNNEL`, schemas `RAW` and `ANALYTICS`) |
 | Modelling | SQL views |
 | Reporting | Power BI |
+| Presentation | PowerPoint (8-slide stakeholder deck) |
 
 ### Deliverables
 
@@ -93,6 +97,7 @@ The results feed a Power BI dashboard so the same funnel can be monitored going 
 3. A loading notebook that pushes both tables into Snowflake with row-count checks.
 4. An analytics notebook that builds eight SQL views with written findings (see [Insights Deep-Dive](#insights-deep-dive)).
 5. A Power BI dashboard: **GA4 Conversion Funnel Dashboard**.
+6. An 8-slide stakeholder presentation: **GA4 Conversion Funnel Findings** (see [Findings Presentation](#findings-presentation)).
 
 ---
 
@@ -237,6 +242,7 @@ Device split:
 - Desktop carries more than half of sessions, with mobile close to 40%.
 - The cart rate among visitors who view an item is nearly identical across devices (18.9% to 19.9%), so the device is not a differentiator at this step.
 - Session conversion by device, as shown on the dashboard: mobile 1.4%, desktop 1.3%, tablet 1.3% (overall 1.36%). The gap is small.
+- Returning visitors convert at 3.1% of sessions versus 0.7% for new users, about 4x better (reported in the [findings deck](#findings-presentation)).
 - Country, medium, source and new/returning splits are built in the same view and available through the dashboard slicer. Medium and source carry a large share of obfuscated values (see [Caveats](#caveats-and-data-limitations)).
 
 **Takeaway:** Device does not explain drop-off at the cart. Channel comparisons should be treated cautiously because of masked values.
@@ -328,11 +334,12 @@ The Power BI report is a single executive-overview page, **GA4 Conversion Funnel
 
 | KPI card | Value |
 | --- | --- |
-| Total users | 268K |
-| Session conversion | 1.36% (sessions with a purchase) |
+| Total users | 268K (all users in period) |
+| Strict session conversion | 0.80% (sessions that completed every step, in order) |
+| Session conversion (loose) | 1.36% (any purchase, even with missing steps) |
 | User conversion | 1.64% (users who purchased) |
 | Median hours to convert | 1.1 hrs (first session to first purchase) |
-| Average days to convert | 5.35 days |
+| Avg days to convert | 5.35 days (first session to first purchase) |
 
 | Chart | What it shows |
 | --- | --- |
@@ -344,11 +351,26 @@ The Power BI report is a single executive-overview page, **GA4 Conversion Funnel
 
 **Data notes shown on the dashboard**
 
-- Funnel steps are not strictly sequential, because some cart and checkout events are missing from the source data.
+- Some cart and checkout events are missing from the source data. Strict conversion counts only sessions that completed every step.
 - Revenue is incomplete from 26 January 2021 in the source data, so the revenue chart stops at 18 January.
 - Time to convert runs from first session to the session of first purchase over a 3-month window, so slow converters are underrepresented.
 
 **Design choices:** each chart title states its takeaway; partial weeks are excluded from trend lines; the funnel chart omits `add_shipping_info`, which duplicates `begin_checkout`. The dashboard funnel uses loose user counts, so its step values differ slightly from the strict user funnel in Section 3.
+
+### Findings Presentation
+
+An 8-slide deck written for stakeholders, built from the same numbers as the dashboard and the sections above. Files: [`presentation/GA4_Conversion_Funnel_Findings.pptx`](presentation/GA4_Conversion_Funnel_Findings.pptx) and a [PDF copy](presentation/GA4_Conversion_Funnel_Findings.pdf) for quick viewing on GitHub.
+
+| Slide | Title | Message |
+| --- | --- | --- |
+| 1 | Most visitors leave before the cart. Fix the cart data first. | Headline: 0.80% strict and 1.36% loose session conversion, 1.1 hrs median time to purchase |
+| 2 | Conversion is won or lost before the cart | Four findings: 77% never view a product, 39% of cart sessions begin checkout, 48% buy in their first session, 41% of purchase sessions have no cart event |
+| 3 | 77% of users never view a product | Strict user funnel, plus the biggest drops after the cart |
+| 4 | Two ways to count conversion, and why they differ | Strict (0.80%) vs. loose (1.36%) and the 1,998-session cart tracking gap |
+| 5 | Conversion peaked in early December, then fell over the holidays | Weekly trend: 2.00% peak, 0.56% low |
+| 6 | Most buyers decide fast: 48% buy in their first session | Time to convert |
+| 7 | Device does not explain conversion; returning visitors do | Segment view: returning users convert at 3.1% vs. 0.7% for new users |
+| 8 | Recommended next steps | Five hypotheses to test, in priority order |
 
 ---
 
@@ -507,6 +529,9 @@ ga4-conversion-funnel-analysis/
 ├── dashboard/
 │   ├── GA4_Conversion_Funnel_Dashboard.pbix
 │   └── dashboard_preview.pdf
+├── presentation/
+│   ├── GA4_Conversion_Funnel_Findings.pptx
+│   └── GA4_Conversion_Funnel_Findings.pdf
 ├── assets/
 │   └── dashboard.png
 ├── data/                  (not committed: raw and clean Parquet files)
